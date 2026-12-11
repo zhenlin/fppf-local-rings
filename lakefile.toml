@@ -1,0 +1,31 @@
+name = "FppfLocal"
+version = "0.1.0"
+keywords = ["math"]
+defaultTargets = ["FppfLocal"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+maxSynthPendingDepth = 3
+weak.linter.mathlibStandardSet = true
+weak.linter.style.header = false
+
+# Pinned to the Mathlib revision used by Axiom Math's Stacks library (github.com/AxiomMath/Stacks).
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "6b934b0b2183659763bd0716608b0d4dd9a81cb4"
+
+[[lean_lib]]
+name = "FppfLocal"
+
+# Axiom Math's Lean formalisation of the Stacks Project, for Stacks Tag 0F2I.
+[[require]]
+name = "Stacks"
+git = "https://github.com/AxiomMath/Stacks"
+rev = "0fda22615cc667db43a1f335ab21abba659c976e"
+
+# The statements alone, over Mathlib, for `lake comparator` (not built by default).
+[[lean_lib]]
+name = "Challenge"

@@ -1,0 +1,168 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "An absolutely integrally closed local ring that is not fppf-local"
+  description: >-
+    A Lean 4 proof that a local ring in which every monic polynomial of positive degree has a root
+    (an absolutely integrally closed, or AIC, local ring) need not be fppf-local, that is, need not
+    admit an algebra retraction of every faithfully flat, finitely presented algebra.
+    For every countable field F, the formalisation constructs an AIC local F-algebra A together with
+    an A-algebra that is free of rank three as an A-module and has no A-algebra map back to A.
+    This answers negatively a question of Schröer (Points in the fppf topology, 2017), and it
+    refutes Wraith's 1979 conjecture that the fppf topos classifies algebraically closed local
+    rings, when algebraic closedness is read as the existence of roots of monic polynomials.
+    The rank-three algebra is the cubic algebra of the generic binary cubic form; a retraction
+    would make a 3 x 2 matrix of rank at most one whose rows span a line bundle on the punctured
+    spectrum, and Grothendieck's parafactoriality theorem (Stacks Tag 0F2I, taken from Axiom Math's
+    Lean formalisation of the Stacks Project) trivialises that line bundle, giving a linear factor
+    of the cubic, which Krull's height theorem forbids.
+    The ring A is a countable colimit of four-dimensional local complete intersections obtained by
+    adjoining roots of monic polynomials one at a time.
+  authors:
+    - "Zhen Lin Low"
+  responsible_maintainers:
+    - "Zhen Lin Low"
+  license: "CC0-1.0"
+
+sources:
+  - title: "An absolutely integrally closed local ring which is not fppf-local"
+    type: "original-proof"
+    relationship: "other"
+    note: >-
+      The construction and proof are first presented in this formalisation and in an accompanying
+      manuscript of the same title (in preparation for the Hexagon repository at the commit of this
+      file). Both were produced by AI systems under the direction of the named author; see
+      `automation`. A targeted search of the literature, MathOverflow and Mathematics Stack Exchange
+      found no earlier answer to Schröer's question, but novelty has not been established beyond that.
+  - title: "Generic Galois theory of local rings"
+    authors: ["G. C. Wraith"]
+    id: "Applications of Sheaves, Lecture Notes in Mathematics 753, Springer, 1979, pp. 739-767"
+    type: "paper"
+    location: "p. 743"
+    relationship: "background"
+    note: "States the conjecture that the fppf topos classifies algebraically closed local rings 'in an appropriate sense'; the refutation applies when that notion is read as the root condition."
+  - title: "Points in the fppf topology"
+    authors: ["Stefan Schröer"]
+    id: "doi:10.2422/2036-2145.201408_001; arXiv:1407.5446"
+    type: "paper"
+    location: "Ann. Sc. Norm. Super. Pisa Cl. Sci. (5) 17 (2017), p. 433"
+    relationship: "background"
+    note: "Asks whether every AIC local ring is fppf-local; the formalisation answers this question negatively."
+  - title: "Using the internal language of toposes in algebraic geometry"
+    authors: ["Ingo Blechschmidt"]
+    id: "arXiv:2111.03685"
+    type: "other"
+    location: "PhD thesis, University of Augsburg, 2017, Section 21.2"
+    relationship: "background"
+    note: "Gives an elementary coherent axiomatisation of fppf-local rings (Lemma 21.8) and records the AIC question as open."
+  - title: "Cohomologie locale des faisceaux cohérents et théorèmes de Lefschetz locaux et globaux (SGA 2)"
+    authors: ["Alexander Grothendieck"]
+    type: "book"
+    location: "Exp. XI, Théorème 3.13(ii); also The Stacks Project, Tag 0F2I"
+    relationship: "background"
+    note: "Parafactoriality: the punctured spectrum of a complete intersection of dimension at least four has trivial Picard group. Used through Axiom Math's Lean proof, not assumed."
+
+related_formalizations:
+  - id: "https://github.com/AxiomMath/Stacks"
+    relationship: "builds-on"
+    note: >-
+      Axiom Math's Lean formalisation of the Stacks Project, pinned at
+      0fda22615cc667db43a1f335ab21abba659c976e, supplies Stacks Tag 0F2I and the complete-intersection
+      results used to apply it. It is a Solution-only dependency: Challenge.lean imports Mathlib alone.
+      Its StacksFrontier part is kernel-checked but, by its authors' account, not human-reviewed.
+
+classification:
+  arxiv: ["math.AC", "math.AG", "math.CT"]
+  msc2020: ["13B22", "14F20", "18F10", "13B40", "14C22"]
+
+status:
+  scope: >-
+    Complete for the two compared theorems. Not formalised: the description of the residue field of A
+    as an algebraic closure of F, the remark that rank three is the least rank for which a
+    counterexample can exist, and the geometric (Segre) interpretation in the accompanying manuscript.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "FppfLocal.exists_aic_free_rank_three_no_section"
+      file: "FppfLocal/Statement.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "FppfLocal.exists_aic_not_fppfLocal"
+      file: "FppfLocal/Statement.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-5", "claude-haiku-5-5"]
+      framework: "Claude Code"
+      tool_setup: "Lean 4 toolchain, Lake, Singular; Haiku sub-agents for polynomial-identity checks and for reading sources"
+      prompting_notes: >-
+        Found the construction and proof; wrote the Lean statements, the cubic-algebra and colimit
+        construction, the complete-intersection argument and the bridge from Axiom's Picard group
+        results to the gluing condition used here.
+    - method: "agent"
+      models: ["GPT-6.2 Astra", "GPT-6.2 Sol", "GPT-6 Luna"]
+      prompting_notes: >-
+        Formalised the factorisation of rank-one matrices from the Picard condition on the punctured
+        spectrum (FppfLocal/PuncturedPicard.lean, Hartogs.lean, AdmissibleHartogs.lean,
+        PicardConditional.lean) and drafted the accompanying manuscript.
+    - method: "agent"
+      models: ["Gemini 4 Carbon", "Gemini 4 Neon"]
+      prompting_notes: >-
+        Independently audited the Mathlib-only parts and the bridge to Axiom's library, diagnosing
+        eight compilation errors (fixes applied by Claude), contributed to the revision of the
+        accompanying manuscript, and reviewed its proof.
+  notes: >-
+    The named human author chose the question, directed the work (for example pointing to formal
+    libraries beyond Mathlib) and decided what to publish, but did not devise the mathematics or write
+    the Lean code. Full builds ran on a 16-core, 64 GB Linux machine.
+
+fidelity:
+  divergences: >-
+    The first statement is for countable fields only, as in the accompanying manuscript. Faithfully
+    flat and finitely presented are Mathlib's Module.FaithfullyFlat and Algebra.FinitePresentation;
+    fppf-locality is expressed directly as the existence of a retraction (the usual lifting-property
+    form), rather than through the big fppf topos.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Gemini 4 (independent audit of the Mathlib-only parts and of the bridge to Axiom's library, before the full build)"
+    - "Claude Opus 5.5 and Gemini 4 Neon (reviews of the mathematical proof in the accompanying manuscript)"
+  notes: >-
+    No human has checked the proof: the named author understands the statements and their
+    significance but has not followed the algebro-geometric argument. Before
+    submission, `lake comparator --paranoid` confirmed that the statements match Challenge.lean and
+    use only the three standard axioms, and the independent kernels nanoda, con-ron and con-leche
+    accepted the whole export; Lean's own export checkers exhausted 62 GB of memory on that machine
+    without reporting an error. Lean's kernel also checked every declaration during compilation.
+
+alignment:
+  namespace: "FppfLocal"
+  statements:
+    - source: "Main theorem of the accompanying manuscript (countable fields, free of rank three)"
+      lean: "FppfLocal.exists_aic_free_rank_three_no_section"
+      module: "FppfLocal.Statement"
+      status: "proved"
+    - source: "Corollary: an AIC local ring that is not fppf-local"
+      lean: "FppfLocal.exists_aic_not_fppfLocal"
+      module: "FppfLocal.Statement"
+      status: "proved"
+    - source: "Residue field of A is an algebraic closure of F; minimality of rank three"
+      lean: ""
+      module: ""
+      status: "not-formalized"
+
+acknowledgements: >-
+  Mathlib, and Axiom Math's Lean formalisation of the Stacks Project, which supplies Grothendieck's
+  parafactoriality theorem. The proof of FppfLocal.syntomic_adjoinRoot is adapted from Axiom's
+  Deformation.syntomic_quotient_X_sq and remains under the Apache License 2.0; everything else in
+  this repository is dedicated to the public domain under CC0 1.0.

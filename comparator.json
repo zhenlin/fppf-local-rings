@@ -1,0 +1,6 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "FppfLocal.Statement",
+  "theorem_names": ["FppfLocal.exists_aic_free_rank_three_no_section", "FppfLocal.exists_aic_not_fppfLocal"],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}
