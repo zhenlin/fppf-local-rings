@@ -38,13 +38,21 @@ Rank three is the least possible: over an AIC local ring, every free algebra of 
   Its definitions occur only inside the proof, so the result depends on Lean's kernel and Mathlib's definitions, not on Axiom's definitions being faithful.
 - [`Challenge.lean`](Challenge.lean) repeats the two statements over Mathlib alone, with `sorry`, and [`comparator.json`](comparator.json) configures `lake comparator` to check that `FppfLocal.Statement` proves exactly these statements with the three standard axioms.
   This rules out any import of the proof changing what the statements mean.
-- `lake comparator --paranoid` (run on a 16-core, 62 GB Linux machine) confirmed that the statements match and use only those axioms, and the independent kernels nanoda, con-ron and con-leche each accepted all 122,580 declarations of the proof, dependencies included.
-  Lean's own export checkers (`leanchecker`, `leanchecker-paranoid`) and `lean4lean` ran out of memory on that machine without reporting an error; Lean's kernel had already checked every declaration during compilation.
+- `lake comparator --paranoid` (run on a 16-core Linux machine with 64 GiB of memory) confirmed that the statements match and use only those axioms, and all six kernels it runs (Lean's default and paranoid checkers, lean4lean, nanoda, con-ron and con-leche) accepted all 122,576 declarations of the proof, dependencies included.
+  Lean's own export checker takes about 23 minutes and at most 5 GiB of memory.
+- Axiom's library is pinned through a fork with one proof changed (see [Building](#building)).
+  Unchanged, one theorem in it, `Stacks.Algebraization.completionProjection_naturality`, closes a step by `rfl` through the `@[no_expose]` definition `completionFunctor`.
+  That step is cheap when Axiom's library is compiled, because the definition cannot be unfolded there, but any checker replaying an export can unfold it and runs out of memory.
+  This is why Lean's checkers ran out of memory on the first release, `v1.0`.
+  The fork replaces that `rfl` with `(Category.assoc _ _ _).symm`; no statement changes.
 
 ## Building
 
-Lean `v4.37.0-rc1`, Mathlib at `6b934b0b2183659763bd0716608b0d4dd9a81cb4` and Axiom's Stacks library at `0fda22615cc667db43a1f335ab21abba659c976e`, all pinned in [`lakefile.toml`](lakefile.toml) and [`lake-manifest.json`](lake-manifest.json).
+Lean `v4.37.0-rc1`, Mathlib at `6b934b0b2183659763bd0716608b0d4dd9a81cb4` and Axiom's Stacks library, all pinned in [`lakefile.toml`](lakefile.toml) and [`lake-manifest.json`](lake-manifest.json).
 These are the Lean and Mathlib versions that Axiom's library uses.
+Axiom's library is pinned through the fork [`zhenlin/Stacks`](https://github.com/zhenlin/Stacks) at `2ad697e63ca75c5317479d327eb935207a3ce924`.
+This is Axiom's `0fda22615cc667db43a1f335ab21abba659c976e` plus a one-line change to one proof, so that Lean's kernel can replay the export within memory.
+The change is proposed upstream as [AxiomMath/Stacks#34](https://github.com/AxiomMath/Stacks/pull/34).
 
 ```
 lake exe cache get
@@ -52,8 +60,8 @@ LEAN_NUM_THREADS=8 lake build
 ```
 
 Mathlib comes from its cache, but Axiom's library has none: about 6,900 of its modules must be compiled.
-On a 16-core, 64 GB Linux machine with 8 workers this took about 70 minutes.
-Each Lean process needs several GB of memory (about 6 GB on macOS), so on a 16 GB machine use `LEAN_NUM_THREADS=1` and expect several hours.
+On a 16-core Linux machine with 64 GiB of memory and 8 workers this took about 70 minutes.
+Each Lean process needs several GiB of memory (about 6 GiB on macOS), so on a 16 GiB machine use `LEAN_NUM_THREADS=1` and expect several hours.
 Compiled output is portable between Linux and macOS with the same toolchain: a build made on one machine can be copied into `.lake/` on the other, after which `lake build --no-build` reports everything up to date.
 
 To check the statements and run Lean's kernel together with the external checkers bundled with this toolchain (Linux with `bubblewrap`):
@@ -128,7 +136,7 @@ So `R(f) ⊗_O A` is free of rank three with no `A`-algebra map to `A`.
 - The conjecture refuted, on the reading of algebraic closedness as the root condition, is Wraith's (1979, p. 743), and the question answered is Schröer's (2017, p. 433); see the references above.
   Blechschmidt's thesis (arXiv:2111.03685, §21.2) gives an elementary axiomatisation of fppf-local rings and records the question as open.
 - The construction and proof are new as far as we know: a targeted search of the literature, MathOverflow and Mathematics Stack Exchange found no earlier answer, but novelty has not been established beyond that.
-  They are written up in an accompanying manuscript of the same title.
+  They are written up in the paper of the same title, [Hexagon 2612.01253](https://hexagonmath.org/2612.01253v1), which describes release `v1.0`.
 - The mathematics and this formalisation were produced by AI systems (Anthropic's Claude Opus 5.5, OpenAI's GPT-6.2 and GPT-6, Google's Gemini 4) under the direction of Zhen Lin Low, who did not devise the mathematics or write the Lean code and has not followed the algebro-geometric proof.
   The roles of each system and the review history are in [`formalization.yaml`](formalization.yaml).
 - Related formalisation: Axiom Math's Stacks library, which this project builds on for Grothendieck's theorem; nothing here is a port of an earlier formalisation of this result.
@@ -136,4 +144,4 @@ So `R(f) ⊗_O A` is free of rank three with no `A`-algebra map to `A`.
 ## Licence
 
 This project is dedicated to the public domain under [CC0 1.0 Universal](LICENSE), with one exception: the proof of `FppfLocal.syntomic_adjoinRoot` in [`CompleteIntersection.lean`](FppfLocal/CompleteIntersection.lean) is adapted from `Deformation.syntomic_quotient_X_sq` in Axiom Math's Stacks library and remains under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
-The dependencies, Mathlib and Axiom Math's Stacks library, are not included here; Lake fetches them, and each is distributed under the Apache License 2.0.
+The dependencies, Mathlib and Axiom Math's Stacks library (through the fork described under [Building](#building)), are not included here; Lake fetches them, and each is distributed under the Apache License 2.0.

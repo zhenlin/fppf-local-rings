@@ -21,10 +21,12 @@ rev = "6b934b0b2183659763bd0716608b0d4dd9a81cb4"
 name = "FppfLocal"
 
 # Axiom Math's Lean formalisation of the Stacks Project, for Stacks Tag 0F2I.
+# Pinned to a fork: Axiom's 0fda226 plus a one-line proof change that keeps Lean's kernel replay of
+# exports within memory (proposed upstream as https://github.com/AxiomMath/Stacks/pull/34).
 [[require]]
 name = "Stacks"
-git = "https://github.com/AxiomMath/Stacks"
-rev = "0fda22615cc667db43a1f335ab21abba659c976e"
+git = "https://github.com/zhenlin/Stacks"
+rev = "2ad697e63ca75c5317479d327eb935207a3ce924"
 
 # The statements alone, over Mathlib, for `lake comparator` (not built by default).
 [[lean_lib]]
