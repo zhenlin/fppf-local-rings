@@ -113,7 +113,9 @@ automation:
       prompting_notes: >-
         Found the construction and proof; wrote the Lean statements, the cubic-algebra and colimit
         construction, the complete-intersection argument and the bridge from Axiom's Picard group
-        results to the gluing condition used here.
+        results to the gluing condition used here. For the second release, replaced the syntomic
+        complete-intersection argument by the manuscript's presentation argument
+        (FppfLocal/CompleteIntersection.lean).
     - method: "agent"
       models: ["GPT-6.2 Astra", "GPT-6.2 Sol", "GPT-6 Luna"]
       prompting_notes: >-
@@ -172,6 +174,5 @@ alignment:
 
 acknowledgements: >-
   Mathlib, and Axiom Math's Lean formalisation of the Stacks Project, which supplies Grothendieck's
-  parafactoriality theorem. The proof of FppfLocal.syntomic_adjoinRoot is adapted from Axiom's
-  Deformation.syntomic_quotient_X_sq and remains under the Apache License 2.0; everything else in
-  this repository is dedicated to the public domain under CC0 1.0.
+  parafactoriality theorem. Everything in this repository is dedicated to the public domain under
+  CC0 1.0.

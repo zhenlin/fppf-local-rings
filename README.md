@@ -38,7 +38,7 @@ Rank three is the least possible: over an AIC local ring, every free algebra of 
   Its definitions occur only inside the proof, so the result depends on Lean's kernel and Mathlib's definitions, not on Axiom's definitions being faithful.
 - [`Challenge.lean`](Challenge.lean) repeats the two statements over Mathlib alone, with `sorry`, and [`comparator.json`](comparator.json) configures `lake comparator` to check that `FppfLocal.Statement` proves exactly these statements with the three standard axioms.
   This rules out any import of the proof changing what the statements mean.
-- `lake comparator --paranoid` (run on a 16-core Linux machine with 64 GiB of memory) confirmed that the statements match and use only those axioms, and all six kernels it runs (Lean's default and paranoid checkers, lean4lean, nanoda, con-ron and con-leche) accepted all 122,576 declarations of the proof, dependencies included.
+- `lake comparator --paranoid` (run on a 16-core Linux machine with 64 GiB of memory) confirmed that the statements match and use only those axioms, and all six kernels it runs (Lean's default and paranoid checkers, lean4lean, nanoda, con-ron and con-leche) accepted all 114,108 declarations of the proof, dependencies included.
   Lean's own export checker takes about 23 minutes and at most 5 GiB of memory.
 - Axiom's library is pinned through a fork with one proof changed (see [Building](#building)).
   Unchanged, one theorem in it, `Stacks.Algebraization.completionProjection_naturality`, closes a step by `rfl` through the `@[no_expose]` definition `completionFunctor`.
@@ -105,7 +105,8 @@ Let `F` be a countable field and `O = F[a, b, c, d]` localised at `(a, b, c, d)`
 An `O`-algebra is *admissible* if it is obtained from `O` by finitely many steps `B ↦ (B[X]/(g))_𝔑`, with `g` monic of positive degree and `𝔑` a maximal ideal.
 
 - **Lemma 3.1.** An admissible ring is a noetherian local complete intersection of dimension at least `4`, in which `a, b, c, d` cut out the closed point and the first two form a weakly regular sequence.
-  Each step is syntomic, so the complete-intersection property passes from the regular ring `O` to every admissible ring; Grothendieck's theorem then gives `Pic(U_B) = 0`.
+  As in the paper, each admissible ring is a quotient of a localisation of a regular ring by a regular sequence: a monic `g` over `B = P/(h₁, …, hᵣ)` lifts to a monic `G` over `P`, and the next step is `P[X]` localised, modulo `h₁, …, hᵣ, G`.
+  By Stacks Tag 09Q0 (formalised by Axiom) such a ring is a complete intersection, and Grothendieck's theorem then gives `Pic(U_B) = 0`.
 - **Lemma 3.2.** A monic polynomial of positive degree over an admissible ring acquires a root in an admissible extension, along a local homomorphism.
 
 **Theorem A.** Admissible rings are countable, so a dovetailed chain `O = B₀ → B₁ → ⋯` of admissible rings can give every monic polynomial over every stage a root at a later stage.
@@ -143,5 +144,5 @@ So `R(f) ⊗_O A` is free of rank three with no `A`-algebra map to `A`.
 
 ## Licence
 
-This project is dedicated to the public domain under [CC0 1.0 Universal](LICENSE), with one exception: the proof of `FppfLocal.syntomic_adjoinRoot` in [`CompleteIntersection.lean`](FppfLocal/CompleteIntersection.lean) is adapted from `Deformation.syntomic_quotient_X_sq` in Axiom Math's Stacks library and remains under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+This project is dedicated to the public domain under [CC0 1.0 Universal](LICENSE).
 The dependencies, Mathlib and Axiom Math's Stacks library (through the fork described under [Building](#building)), are not included here; Lake fetches them, and each is distributed under the Apache License 2.0.
